@@ -19,6 +19,7 @@ from .exceptions import APIKeyMissingError
 
 REDIS_LUA_DEL_SCRIPT = "local keys = redis.call('keys', ARGV[1]) \n for i=1,#keys,20000 do \n redis.call('del', unpack(keys, i, math.min(i+19999, #keys))) \n end \n return keys"
 
+
 class LookupLib(object):
     """
 
@@ -59,7 +60,19 @@ class LookupLib(object):
 
 
     """
-    def __init__(self, lookuptype = "countryfile", apikey=None, apiv="1.3.3", filename=None, logger=None, username=None, pwd=None, redis_instance=None, redis_prefix=None):
+
+    def __init__(
+        self,
+        lookuptype="countryfile",
+        apikey=None,
+        apiv="1.3.3",
+        filename=None,
+        logger=None,
+        username=None,
+        pwd=None,
+        redis_instance=None,
+        redis_prefix=None,
+    ):
 
         self._logger = None
         if logger:
@@ -107,12 +120,9 @@ class LookupLib(object):
 
         qrz_api_version = "1.3.3"
         url = "https://xmldata.qrz.com/xml/" + qrz_api_version + "/"
-        agent = "PyHamTools"+version.__version__
+        agent = "PyHamTools" + version.__version__
 
-        params = {"username" : username,
-            "password" : pwd,
-            "agent" : agent
-        }
+        params = {"username": username, "password": pwd, "agent": agent}
 
         encodeurl = url + "?" + urllib.parse.urlencode(params)
         response = requests.get(encodeurl, timeout=10)
@@ -127,7 +137,6 @@ class LookupLib(object):
                 raise ValueError("Could not retrieve Session Key from QRZ.com")
 
         return session_key
-
 
     def copy_data_in_redis(self, redis_prefix, redis_instance):
         """
@@ -186,7 +195,6 @@ class LookupLib(object):
             raise KeyError("redis_prefix is missing")
 
         if self._lookuptype == "clublogxml" or self._lookuptype == "countryfile":
-
             self._push_dict_to_redis(self._entities, redis_prefix, "_entity_")
 
             self._push_dict_index_to_redis(self._callsign_exceptions_index, redis_prefix, "_call_ex_index_")
@@ -226,8 +234,6 @@ class LookupLib(object):
 
         pipe.execute()
         return True
-
-
 
     def lookup_entity(self, entity=None):
         """Returns lookup data of an ADIF Entity
@@ -276,8 +282,8 @@ class LookupLib(object):
 
         elif self._lookuptype == "redis":
             if self._redis_prefix is None:
-                raise KeyError ("redis_prefix is missing")
-            #entity = str(entity)
+                raise KeyError("redis_prefix is missing")
+            # entity = str(entity)
             json_data = self._redis.get(self._redis_prefix + "_entity_" + str(entity))
             if json_data is not None:
                 my_dict = self._deserialize_data(json_data)
@@ -306,7 +312,6 @@ class LookupLib(object):
         if const.WHITELIST_END in new_dict:
             del new_dict[const.WHITELIST_END]
         return new_dict
-
 
     def lookup_callsign(self, callsign=None, timestamp=None):
         """
@@ -356,18 +361,18 @@ class LookupLib(object):
             timestamp = datetime.now(timezone.utc)
 
         if self._lookuptype == "clublogapi":
-            callsign_data =  self._lookup_clublogAPI(callsign=callsign, timestamp=timestamp, apikey=self._apikey)
-            if callsign_data[const.ADIF]==1000:
+            callsign_data = self._lookup_clublogAPI(callsign=callsign, timestamp=timestamp, apikey=self._apikey)
+            if callsign_data[const.ADIF] == 1000:
                 raise KeyError
             else:
                 return callsign_data
 
         elif self._lookuptype == "clublogxml" or self._lookuptype == "countryfile":
-
-            return self._check_data_for_date(callsign, timestamp, self._callsign_exceptions, self._callsign_exceptions_index)
+            return self._check_data_for_date(
+                callsign, timestamp, self._callsign_exceptions, self._callsign_exceptions_index
+            )
 
         elif self._lookuptype == "redis":
-
             data_dict, index = self._get_dicts_from_redis("_call_ex_", "_call_ex_index_", self._redis_prefix, callsign)
             return self._check_data_for_date(callsign, timestamp, data_dict, index)
 
@@ -387,7 +392,7 @@ class LookupLib(object):
         data_index_dict = {}
 
         if redis_prefix is None:
-            raise KeyError ("redis_prefix is missing")
+            raise KeyError("redis_prefix is missing")
 
         if r.scard(redis_prefix + index_name + str(item)) > 0:
             data_index_dict[str(item)] = r.smembers(redis_prefix + index_name + str(item))
@@ -398,7 +403,7 @@ class LookupLib(object):
 
             return (data_dict, data_index_dict)
 
-        raise KeyError ("No Data found in Redis for "+ item)
+        raise KeyError("No Data found in Redis for " + item)
 
     def _check_data_for_date(self, item, timestamp, data_dict, data_index_dict):
         """
@@ -409,7 +414,6 @@ class LookupLib(object):
 
         if item in data_index_dict:
             for item in data_index_dict[item]:
-
                 # startdate < timestamp
                 if const.START in data_dict[item] and not const.END in data_dict[item]:
                     if data_dict[item][const.START] < timestamp:
@@ -426,8 +430,7 @@ class LookupLib(object):
 
                 # startdate > timestamp > enddate
                 elif const.START in data_dict[item] and const.END in data_dict[item]:
-                    if data_dict[item][const.START] < timestamp \
-                            and data_dict[item][const.END] > timestamp:
+                    if data_dict[item][const.START] < timestamp and data_dict[item][const.END] > timestamp:
                         item_data = copy.deepcopy(data_dict[item])
                         del item_data[const.START]
                         del item_data[const.END]
@@ -439,7 +442,6 @@ class LookupLib(object):
 
         raise KeyError
 
-
     def _check_inv_operation_for_date(self, item, timestamp, data_dict, data_index_dict):
         """
         Checks if the callsign is marked as an invalid operation for a given timestamp.
@@ -448,7 +450,6 @@ class LookupLib(object):
 
         if item in data_index_dict:
             for item in data_index_dict[item]:
-
                 # startdate < timestamp
                 if const.START in data_dict[item] and not const.END in data_dict[item]:
                     if data_dict[item][const.START] < timestamp:
@@ -461,8 +462,7 @@ class LookupLib(object):
 
                 # startdate > timestamp > enddate
                 elif const.START in data_dict[item] and const.END in data_dict[item]:
-                    if data_dict[item][const.START] < timestamp \
-                            and data_dict[item][const.END] > timestamp:
+                    if data_dict[item][const.START] < timestamp and data_dict[item][const.END] > timestamp:
                         return True
 
                 # no startdate or enddate available
@@ -470,7 +470,6 @@ class LookupLib(object):
                     return True
 
         raise KeyError
-
 
     def lookup_prefix(self, prefix, timestamp=None):
         """
@@ -518,11 +517,9 @@ class LookupLib(object):
             timestamp = datetime.now(timezone.utc)
 
         if self._lookuptype == "clublogxml" or self._lookuptype == "countryfile":
-
             return self._check_data_for_date(prefix, timestamp, self._prefixes, self._prefixes_index)
 
         elif self._lookuptype == "redis":
-
             data_dict, index = self._get_dicts_from_redis("_prefix_", "_prefix_index_", self._redis_prefix, prefix)
             return self._check_data_for_date(prefix, timestamp, data_dict, index)
 
@@ -572,17 +569,16 @@ class LookupLib(object):
             timestamp = datetime.now(timezone.utc)
 
         if self._lookuptype == "clublogxml":
-
-            return self._check_inv_operation_for_date(callsign, timestamp, self._invalid_operations, self._invalid_operations_index)
+            return self._check_inv_operation_for_date(
+                callsign, timestamp, self._invalid_operations, self._invalid_operations_index
+            )
 
         elif self._lookuptype == "redis":
-
             data_dict, index = self._get_dicts_from_redis("_inv_op_", "_inv_op_index_", self._redis_prefix, callsign)
             return self._check_inv_operation_for_date(callsign, timestamp, data_dict, index)
 
-        #no matching case
+        # no matching case
         raise KeyError
-
 
     def _check_zone_exception_for_date(self, item, timestamp, data_dict, data_index_dict):
         """
@@ -593,7 +589,6 @@ class LookupLib(object):
         """
         if item in data_index_dict:
             for item in data_index_dict[item]:
-
                 # startdate < timestamp
                 if const.START in data_dict[item] and not const.END in data_dict[item]:
                     if data_dict[item][const.START] < timestamp:
@@ -606,16 +601,14 @@ class LookupLib(object):
 
                 # startdate > timestamp > enddate
                 elif const.START in data_dict[item] and const.END in data_dict[item]:
-                    if data_dict[item][const.START] < timestamp \
-                            and data_dict[item][const.END] > timestamp:
+                    if data_dict[item][const.START] < timestamp and data_dict[item][const.END] > timestamp:
                         return data_dict[item][const.CQZ]
 
                 # no startdate or enddate available
                 elif not const.START in data_dict[item] and not const.END in data_dict[item]:
-                        return data_dict[item][const.CQZ]
+                    return data_dict[item][const.CQZ]
 
         raise KeyError
-
 
     def lookup_zone_exception(self, callsign, timestamp=None):
         """
@@ -656,29 +649,29 @@ class LookupLib(object):
             timestamp = datetime.now(timezone.utc)
 
         if self._lookuptype == "clublogxml":
-
-            return self._check_zone_exception_for_date(callsign, timestamp, self._zone_exceptions, self._zone_exceptions_index)
+            return self._check_zone_exception_for_date(
+                callsign, timestamp, self._zone_exceptions, self._zone_exceptions_index
+            )
 
         elif self._lookuptype == "redis":
-
             data_dict, index = self._get_dicts_from_redis("_zone_ex_", "_zone_ex_index_", self._redis_prefix, callsign)
             return self._check_zone_exception_for_date(callsign, timestamp, data_dict, index)
 
-        #no matching case
+        # no matching case
         raise KeyError
 
     def _lookup_clublogAPI(self, callsign=None, timestamp=None, url="https://cdn.clublog.org/dxcc", apikey=None):
-        """ Set up the Lookup object for Clublog Online API
-        """
+        """Set up the Lookup object for Clublog Online API"""
 
-        params = {"year" : timestamp.strftime("%Y"),
-            "month" : timestamp.strftime("%m"),
-            "day" : timestamp.strftime("%d"),
-            "hour" : timestamp.strftime("%H"),
-            "minute" : timestamp.strftime("%M"),
-            "api" : apikey,
-            "full" : "1",
-            "call" : callsign
+        params = {
+            "year": timestamp.strftime("%Y"),
+            "month": timestamp.strftime("%m"),
+            "day": timestamp.strftime("%d"),
+            "hour": timestamp.strftime("%H"),
+            "minute": timestamp.strftime("%M"),
+            "api": apikey,
+            "full": "1",
+            "call": callsign,
         }
 
         if timestamp is None:
@@ -694,12 +687,18 @@ class LookupLib(object):
         lookup = {}
 
         for item in jsonLookup:
-            if item == "Name": lookup[const.COUNTRY] = jsonLookup["Name"]
-            elif item == "DXCC": lookup[const.ADIF] = int(jsonLookup["DXCC"])
-            elif item == "Lon": lookup[const.LONGITUDE] = float(jsonLookup["Lon"])*(-1)
-            elif item == "Lat": lookup[const.LATITUDE] = float(jsonLookup["Lat"])
-            elif item == "CQZ": lookup[const.CQZ] = int(jsonLookup["CQZ"])
-            elif item == "Continent": lookup[const.CONTINENT] = jsonLookup["Continent"]
+            if item == "Name":
+                lookup[const.COUNTRY] = jsonLookup["Name"]
+            elif item == "DXCC":
+                lookup[const.ADIF] = int(jsonLookup["DXCC"])
+            elif item == "Lon":
+                lookup[const.LONGITUDE] = float(jsonLookup["Lon"]) * (-1)
+            elif item == "Lat":
+                lookup[const.LATITUDE] = float(jsonLookup["Lat"])
+            elif item == "CQZ":
+                lookup[const.CQZ] = int(jsonLookup["CQZ"])
+            elif item == "Continent":
+                lookup[const.CONTINENT] = jsonLookup["Continent"]
 
         if lookup[const.ADIF] == 0:
             raise KeyError
@@ -712,7 +711,7 @@ class LookupLib(object):
 
         params = {
             "s": apikey,
-            "callsign" : callsign,
+            "callsign": callsign,
         }
 
         encodeurl = url + "?" + urllib.parse.urlencode(params)
@@ -725,7 +724,7 @@ class LookupLib(object):
 
         params = {
             "s": apikey,
-            "dxcc" : str(dxcc_or_callsign),
+            "dxcc": str(dxcc_or_callsign),
         }
 
         encodeurl = url + "?" + urllib.parse.urlencode(params)
@@ -733,24 +732,22 @@ class LookupLib(object):
         return response
 
     def _lookup_qrz_dxcc(self, dxcc_or_callsign, apikey, apiv="1.3.3"):
-        """ Performs the dxcc lookup against the QRZ.com XML API:
-        """
+        """Performs the dxcc lookup against the QRZ.com XML API:"""
 
         response = self._request_dxcc_info_from_qrz(dxcc_or_callsign, apikey, apiv=apiv)
 
         root = BeautifulSoup(response.text, "xml")
         lookup = {}
 
-        if root.Error: #try to get a new session key and try to request again
-
-            if re.search('No DXCC Information for', root.Error.text, re.I):  #No data available for callsign
+        if root.Error:  # try to get a new session key and try to request again
+            if re.search("No DXCC Information for", root.Error.text, re.I):  # No data available for callsign
                 raise KeyError(root.Error.text)
-            elif re.search('Session Timeout', root.Error.text, re.I): # Get new session key
+            elif re.search("Session Timeout", root.Error.text, re.I):  # Get new session key
                 self._apikey = apikey = self._get_qrz_session_key(self._username, self._pwd)
                 response = self._request_dxcc_info_from_qrz(dxcc_or_callsign, apikey)
                 root = BeautifulSoup(response.text, "xml")
             else:
-                raise AttributeError("Session Key Missing") #most likely session key missing or invalid
+                raise AttributeError("Session Key Missing")  # most likely session key missing or invalid
 
         if root.DXCC is None:
             raise ValueError
@@ -758,11 +755,11 @@ class LookupLib(object):
         if root.DXCC.dxcc:
             lookup[const.ADIF] = int(root.DXCC.dxcc.text)
         if root.DXCC.cc:
-            lookup['cc'] = root.DXCC.cc.text
+            lookup["cc"] = root.DXCC.cc.text
         if root.DXCC.ccc:
-            lookup['ccc'] = root.DXCC.ccc.text
-        if root.find('name'):
-            lookup[const.COUNTRY] = root.find('name').get_text()
+            lookup["ccc"] = root.DXCC.ccc.text
+        if root.find("name"):
+            lookup[const.COUNTRY] = root.find("name").get_text()
         if root.DXCC.continent:
             lookup[const.CONTINENT] = root.DXCC.continent.text
         if root.DXCC.ituzone:
@@ -770,7 +767,7 @@ class LookupLib(object):
         if root.DXCC.cqzone:
             lookup[const.CQZ] = int(root.DXCC.cqzone.text)
         if root.DXCC.timezone:
-            lookup['timezone'] = float(root.DXCC.timezone.text)
+            lookup["timezone"] = float(root.DXCC.timezone.text)
         if root.DXCC.lat:
             lookup[const.LATITUDE] = float(root.DXCC.lat.text)
         if root.DXCC.lon:
@@ -778,10 +775,8 @@ class LookupLib(object):
 
         return lookup
 
-
     def _lookup_qrz_callsign(self, callsign=None, apikey=None, apiv="1.3.3"):
-        """ Performs the callsign lookup against the QRZ.com XML API:
-        """
+        """Performs the callsign lookup against the QRZ.com XML API:"""
 
         if apikey is None:
             raise AttributeError("Session Key Missing")
@@ -794,29 +789,29 @@ class LookupLib(object):
         lookup = {}
 
         if root.Error:
-
-            if re.search('Not found', root.Error.text, re.I):  #No data available for callsign
+            if re.search("Not found", root.Error.text, re.I):  # No data available for callsign
                 raise KeyError(root.Error.text)
 
-            #try to get a new session key and try to request again
-            elif re.search('Session Timeout', root.Error.text, re.I) or re.search('Invalid session key', root.Error.text, re.I):
+            # try to get a new session key and try to request again
+            elif re.search("Session Timeout", root.Error.text, re.I) or re.search(
+                "Invalid session key", root.Error.text, re.I
+            ):
                 apikey = self._get_qrz_session_key(self._username, self._pwd)
                 response = self._request_callsign_info_from_qrz(callsign, apikey, apiv)
                 root = BeautifulSoup(response.text, "xml")
 
-                #if this fails again, raise error
+                # if this fails again, raise error
                 if root.Error:
-
-                    if re.search('Not found', root.Error.text, re.I):  #No data available for callsign
+                    if re.search("Not found", root.Error.text, re.I):  # No data available for callsign
                         raise KeyError(root.Error.text)
                     else:
-                        raise AttributeError(root.Error.text) #most likely session key invalid
+                        raise AttributeError(root.Error.text)  # most likely session key invalid
                 else:
-                    #update API Key ob Lookup object
+                    # update API Key ob Lookup object
                     self._apikey = apikey
 
             else:
-                raise AttributeError(root.Error.text) #most likely session key missing
+                raise AttributeError(root.Error.text)  # most likely session key missing
 
         if root.Callsign is None:
             raise ValueError
@@ -826,13 +821,13 @@ class LookupLib(object):
         if root.Callsign.xref:
             lookup[const.XREF] = root.Callsign.xref.text
         if root.Callsign.aliases:
-            lookup[const.ALIASES] = root.Callsign.aliases.text.split(',')
+            lookup[const.ALIASES] = root.Callsign.aliases.text.split(",")
         if root.Callsign.dxcc:
             lookup[const.ADIF] = int(root.Callsign.dxcc.text)
         if root.Callsign.fname:
             lookup[const.FNAME] = root.Callsign.fname.text
         if root.Callsign.find("name"):
-            lookup[const.NAME] = root.Callsign.find('name').get_text()
+            lookup[const.NAME] = root.Callsign.find("name").get_text()
         if root.Callsign.addr1:
             lookup[const.ADDR1] = root.Callsign.addr1.text
         if root.Callsign.addr2:
@@ -854,23 +849,29 @@ class LookupLib(object):
         if root.Callsign.county:
             lookup[const.COUNTY] = root.Callsign.county.text
         if root.Callsign.fips:
-            lookup[const.FIPS] = int(root.Callsign.fips.text) # check type
+            lookup[const.FIPS] = int(root.Callsign.fips.text)  # check type
         if root.Callsign.land:
             lookup[const.LAND] = root.Callsign.land.text
         if root.Callsign.efdate:
             try:
-                lookup[const.EFDATE] = datetime.strptime(root.Callsign.efdate.text, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+                lookup[const.EFDATE] = datetime.strptime(root.Callsign.efdate.text, "%Y-%m-%d").replace(
+                    tzinfo=timezone.utc
+                )
             except ValueError:
                 self._logger.debug("[QRZ.com] efdate: Invalid DateTime; " + callsign + " " + root.Callsign.efdate.text)
         if root.Callsign.expdate:
             try:
-                lookup[const.EXPDATE] = datetime.strptime(root.Callsign.expdate.text, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+                lookup[const.EXPDATE] = datetime.strptime(root.Callsign.expdate.text, "%Y-%m-%d").replace(
+                    tzinfo=timezone.utc
+                )
             except ValueError:
-                self._logger.debug("[QRZ.com] expdate: Invalid DateTime; " + callsign + " " + root.Callsign.expdate.text)
+                self._logger.debug(
+                    "[QRZ.com] expdate: Invalid DateTime; " + callsign + " " + root.Callsign.expdate.text
+                )
         if root.Callsign.p_call:
             lookup[const.P_CALL] = root.Callsign.p_call.text
-        if root.Callsign.find('class'):
-             lookup[const.LICENSE_CLASS] = root.Callsign.find('class').get_text()
+        if root.Callsign.find("class"):
+            lookup[const.LICENSE_CLASS] = root.Callsign.find("class").get_text()
         if root.Callsign.codes:
             lookup[const.CODES] = root.Callsign.codes.text
         if root.Callsign.qslmgr:
@@ -885,7 +886,9 @@ class LookupLib(object):
             lookup[const.BIO] = root.Callsign.bio.text
         if root.Callsign.biodate:
             try:
-                lookup[const.BIODATE] = datetime.strptime(root.Callsign.biodate.text, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)
+                lookup[const.BIODATE] = datetime.strptime(root.Callsign.biodate.text, "%Y-%m-%d %H:%M:%S").replace(
+                    tzinfo=timezone.utc
+                )
             except ValueError:
                 self._logger.warning("[QRZ.com] biodate: Invalid DateTime; " + callsign)
         if root.Callsign.image:
@@ -893,10 +896,12 @@ class LookupLib(object):
         if root.Callsign.imageinfo:
             lookup[const.IMAGE_INFO] = root.Callsign.imageinfo.text
         if root.Callsign.serial:
-            lookup[const.SERIAL] = long(root.Callsign.serial.text)
+            lookup[const.SERIAL] = int(root.Callsign.serial.text)
         if root.Callsign.moddate:
             try:
-                lookup[const.MODDATE] = datetime.strptime(root.Callsign.moddate.text, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)
+                lookup[const.MODDATE] = datetime.strptime(root.Callsign.moddate.text, "%Y-%m-%d %H:%M:%S").replace(
+                    tzinfo=timezone.utc
+                )
             except ValueError:
                 self._logger.warning("[QRZ.com] moddate: Invalid DateTime; " + callsign)
         if root.Callsign.MSA:
@@ -942,17 +947,11 @@ class LookupLib(object):
 
         return lookup
 
-    def _load_clublogXML(self,
-                        url="https://cdn.clublog.org/cty.php",
-                        apikey=None,
-                        cty_file=None):
-        """ Load and process the ClublogXML file either as a download or from file
-        """
+    def _load_clublogXML(self, url="https://cdn.clublog.org/cty.php", apikey=None, cty_file=None):
+        """Load and process the ClublogXML file either as a download or from file"""
 
         if self._download:
-            cty_file = self._download_file(
-                    url = url,
-                    apikey = apikey)
+            cty_file = self._download_file(url=url, apikey=apikey)
         else:
             cty_file = self._lib_filename
 
@@ -976,12 +975,13 @@ class LookupLib(object):
 
         return True
 
-    def _load_countryfile(self,
-                         url="https://www.country-files.com/cty/cty.plist",
-                         country_mapping_filename="countryfilemapping.json",
-                         cty_file=None):
-        """ Load and process the ClublogXML file either as a download or from file
-        """
+    def _load_countryfile(
+        self,
+        url="https://www.country-files.com/cty/cty.plist",
+        country_mapping_filename="countryfilemapping.json",
+        cty_file=None,
+    ):
+        """Load and process the ClublogXML file either as a download or from file"""
 
         cwdFile = os.path.abspath(os.path.join(os.getcwd(), country_mapping_filename))
         pkgFile = os.path.abspath(os.path.join(os.path.dirname(__file__), country_mapping_filename))
@@ -1014,8 +1014,7 @@ class LookupLib(object):
         return True
 
     def _download_file(self, url, apikey=None):
-        """ Download lookup files either from Clublog or Country-files.com
-        """
+        """Download lookup files either from Clublog or Country-files.com"""
         import gzip
         import tempfile
 
@@ -1026,24 +1025,24 @@ class LookupLib(object):
         filename = None
 
         # download file
-        if apikey: # clublog
-            response = requests.get(url+"?api="+apikey, timeout=10)
-        else: # country-files.com
+        if apikey:  # clublog
+            response = requests.get(url + "?api=" + apikey, timeout=10)
+        else:  # country-files.com
             response = requests.get(url, timeout=10)
 
         if not self._check_html_response(response):
             raise LookupError
 
-        #Clublog Webserver Header
+        # Clublog Webserver Header
         if "Content-Disposition" in response.headers:
             f = re.search('filename=".+"', response.headers["Content-Disposition"])
             if f:
                 f = f.group(0)
-                filename = re.search('".+"', f).group(0).replace('"', '')
+                filename = re.search('".+"', f).group(0).replace('"', "")
 
-        #Country-files.org webserver header
+        # Country-files.org webserver header
         else:
-            f = re.search('/.{4}plist$', url)
+            f = re.search("/.{4}plist$", url)
             if f:
                 f = f.group(0)
                 filename = f[1:]
@@ -1058,7 +1057,6 @@ class LookupLib(object):
 
         # unzip file, if gz
         if os.path.splitext(download_file_path)[1][1:] == "gz":
-
             download_file = gzip.open(download_file_path, "r")
             try:
                 cty_file_path = os.path.join(os.path.splitext(download_file_path)[0])
@@ -1099,14 +1097,14 @@ class LookupLib(object):
             cty_date = re.search("date='.+'", raw_header)
             if cty_date:
                 cty_date = cty_date.group(0).replace("date=", "").replace("'", "")
-                cty_date = datetime.strptime(cty_date[:19], '%Y-%m-%dT%H:%M:%S')
+                cty_date = datetime.strptime(cty_date[:19], "%Y-%m-%dT%H:%M:%S")
                 cty_date.replace(tzinfo=timezone.utc)
                 cty_header["Date"] = cty_date
 
             cty_ns = re.search("xmlns='.+[']", raw_header)
             if cty_ns:
                 cty_ns = cty_ns.group(0).replace("xmlns=", "").replace("'", "")
-                cty_header['NameSpace'] = cty_ns
+                cty_header["NameSpace"] = cty_ns
 
             if len(cty_header) == 2:
                 self._logger.debug("Header successfully retrieved from CTY File")
@@ -1114,7 +1112,7 @@ class LookupLib(object):
                 self._logger.warning("Header could only be partially retrieved from CTY File")
                 self._logger.warning("Content of Header: ")
                 for key in cty_header:
-                    self._logger.warning(str(key)+": "+str(cty_header[key]))
+                    self._logger.warning(str(key) + ": " + str(cty_header[key]))
             return cty_header
 
         except Exception as e:
@@ -1122,11 +1120,10 @@ class LookupLib(object):
             self._logger.error("Error Message: " + str(e))
             return
 
-
     def _remove_clublog_xml_header(self, cty_xml_filename):
         """
-            remove the header of the Clublog XML File to make it
-            properly parseable for the python ElementTree XML parser
+        remove the header of the Clublog XML File to make it
+        properly parseable for the python ElementTree XML parser
         """
         import tempfile
 
@@ -1136,7 +1133,7 @@ class LookupLib(object):
 
             cty_dir = tempfile.gettempdir()
             cty_name = os.path.split(cty_xml_filename)[1]
-            cty_xml_filename_no_header = os.path.join(cty_dir, "NoHeader_"+cty_name)
+            cty_xml_filename_no_header = os.path.join(cty_dir, "NoHeader_" + cty_name)
 
             with open(cty_xml_filename_no_header, "w") as f:
                 f.writelines("<clublog>\n\r")
@@ -1171,7 +1168,7 @@ class LookupLib(object):
         cty_tree = ET.parse(cty_xml_filename)
         root = cty_tree.getroot()
 
-        #retrieve ADIF Country Entities
+        # retrieve ADIF Country Entities
         cty_entities = cty_tree.find("entities")
         self._logger.debug("total entities: " + str(len(cty_entities)))
         if len(cty_entities) > 1:
@@ -1198,10 +1195,10 @@ class LookupLib(object):
                         elif item.tag == "lat":
                             entity[const.LATITUDE] = float(item.text)
                         elif item.tag == "start":
-                            dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                            dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                             entity[const.START] = dt.replace(tzinfo=timezone.utc)
                         elif item.tag == "end":
-                            dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                            dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                             entity[const.END] = dt.replace(tzinfo=timezone.utc)
                         elif item.tag == "whitelist":
                             if item.text == "TRUE":
@@ -1209,18 +1206,17 @@ class LookupLib(object):
                             else:
                                 entity[const.WHITELIST] = False
                         elif item.tag == "whitelist_start":
-                            dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                            dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                             entity[const.WHITELIST_START] = dt.replace(tzinfo=timezone.utc)
                         elif item.tag == "whitelist_end":
-                            dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                            dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                             entity[const.WHITELIST_END] = dt.replace(tzinfo=timezone.utc)
                 except AttributeError:
                     self._logger.error("Error while processing: ")
                 entities[int(cty_entity[0].text)] = entity
-            self._logger.debug(str(len(entities))+" Entities added")
+            self._logger.debug(str(len(entities)) + " Entities added")
         else:
             raise Exception("No Country Entities detected in XML File")
-
 
         cty_exceptions = cty_tree.find("exceptions")
         if len(cty_exceptions) > 1:
@@ -1246,19 +1242,18 @@ class LookupLib(object):
                     elif item.tag == "lat":
                         call_exception[const.LATITUDE] = float(item.text)
                     elif item.tag == "start":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         call_exception[const.START] = dt.replace(tzinfo=timezone.utc)
                     elif item.tag == "end":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         call_exception[const.END] = dt.replace(tzinfo=timezone.utc)
                     call_exceptions[int(cty_exception.attrib["record"])] = call_exception
 
-            self._logger.debug(str(len(call_exceptions))+" Exceptions added")
-            self._logger.debug(str(len(call_exceptions_index))+" unique Calls in Index ")
+            self._logger.debug(str(len(call_exceptions)) + " Exceptions added")
+            self._logger.debug(str(len(call_exceptions_index)) + " unique Calls in Index ")
 
         else:
             raise Exception("No Exceptions detected in XML File")
-
 
         cty_prefixes = cty_tree.find("prefixes")
         if len(cty_prefixes) > 1:
@@ -1267,8 +1262,7 @@ class LookupLib(object):
                 for item in cty_prefix:
                     pref = None
                     if item.tag == "call":
-
-                        #create index for this prefix
+                        # create index for this prefix
                         call = str(item.text)
                         if call in prefixes_index.keys():
                             prefixes_index[call].append(int(cty_prefix.attrib["record"]))
@@ -1287,15 +1281,15 @@ class LookupLib(object):
                     elif item.tag == "lat":
                         prefix[const.LATITUDE] = float(item.text)
                     elif item.tag == "start":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         prefix[const.START] = dt.replace(tzinfo=timezone.utc)
                     elif item.tag == "end":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         prefix[const.END] = dt.replace(tzinfo=timezone.utc)
                     prefixes[int(cty_prefix.attrib["record"])] = prefix
 
-            self._logger.debug(str(len(prefixes))+" Prefixes added")
-            self._logger.debug(str(len(prefixes_index))+" unique Prefixes in Index")
+            self._logger.debug(str(len(prefixes)) + " Prefixes added")
+            self._logger.debug(str(len(prefixes_index)) + " unique Prefixes in Index")
         else:
             raise Exception("No Prefixes detected in XML File")
 
@@ -1313,18 +1307,17 @@ class LookupLib(object):
                             invalid_operations_index[call] = [int(cty_inv_operation.attrib["record"])]
 
                     elif item.tag == "start":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         invalid_operation[const.START] = dt.replace(tzinfo=timezone.utc)
                     elif item.tag == "end":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         invalid_operation[const.END] = dt.replace(tzinfo=timezone.utc)
                     invalid_operations[int(cty_inv_operation.attrib["record"])] = invalid_operation
 
-            self._logger.debug(str(len(invalid_operations))+" Invalid Operations added")
-            self._logger.debug(str(len(invalid_operations_index))+" unique Calls in Index")
+            self._logger.debug(str(len(invalid_operations)) + " Invalid Operations added")
+            self._logger.debug(str(len(invalid_operations_index)) + " unique Calls in Index")
         else:
             raise Exception("No records for invalid operations detected in XML File")
-
 
         cty_zone_exceptions = cty_tree.find("zone_exceptions")
         if len(cty_zone_exceptions) > 1:
@@ -1342,28 +1335,28 @@ class LookupLib(object):
                     elif item.tag == "zone":
                         zoneException[const.CQZ] = int(item.text)
                     elif item.tag == "start":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         zoneException[const.START] = dt.replace(tzinfo=timezone.utc)
                     elif item.tag == "end":
-                        dt = datetime.strptime(item.text[:19], '%Y-%m-%dT%H:%M:%S')
+                        dt = datetime.strptime(item.text[:19], "%Y-%m-%dT%H:%M:%S")
                         zoneException[const.END] = dt.replace(tzinfo=timezone.utc)
                     zone_exceptions[int(cty_zone_exception.attrib["record"])] = zoneException
 
-            self._logger.debug(str(len(zone_exceptions))+" Zone Exceptions added")
-            self._logger.debug(str(len(zone_exceptions_index))+" unique Calls in Index")
+            self._logger.debug(str(len(zone_exceptions)) + " Zone Exceptions added")
+            self._logger.debug(str(len(zone_exceptions_index)) + " unique Calls in Index")
         else:
             raise Exception("No records for zone exceptions detected in XML File")
 
         result = {
-            "entities" : entities,
-            "call_exceptions" : call_exceptions,
-            "prefixes" : prefixes,
-            "invalid_operations" : invalid_operations,
-            "zone_exceptions" : zone_exceptions,
-            "prefixes_index" : prefixes_index,
-            "call_exceptions_index" : call_exceptions_index,
-            "invalid_operations_index" : invalid_operations_index,
-            "zone_exceptions_index" : zone_exceptions_index,
+            "entities": entities,
+            "call_exceptions": call_exceptions,
+            "prefixes": prefixes,
+            "invalid_operations": invalid_operations,
+            "zone_exceptions": zone_exceptions,
+            "prefixes_index": prefixes_index,
+            "call_exceptions_index": call_exceptions_index,
+            "invalid_operations_index": invalid_operations_index,
+            "zone_exceptions_index": zone_exceptions_index,
         }
         return result
 
@@ -1393,23 +1386,23 @@ class LookupLib(object):
         with open(country_mapping_filename, "r") as f:
             mapping = json.loads(f.read())
 
-        with open(cty_file, 'rb') as f:        
+        with open(cty_file, "rb") as f:
             try:
-                cty_list = plistlib.load(f) #New API (Python >=3.4)
+                cty_list = plistlib.load(f)  # New API (Python >=3.4)
             except AttributeError:
-                cty_list = plistlib.readPlist(cty_file) #Old API (Python >=2.7 && <=3.8) 
+                cty_list = plistlib.readPlist(cty_file)  # Old API (Python >=2.7 && <=3.8)
 
         for item in cty_list:
             entry = {}
             call = str(item)
             entry[const.COUNTRY] = str(cty_list[item]["Country"])
             if mapping:
-                 entry[const.ADIF] = int(mapping[cty_list[item]["Country"]])
+                entry[const.ADIF] = int(mapping[cty_list[item]["Country"]])
             entry[const.CQZ] = int(cty_list[item]["CQZone"])
             entry[const.ITUZ] = int(cty_list[item]["ITUZone"])
             entry[const.CONTINENT] = str(cty_list[item]["Continent"])
             entry[const.LATITUDE] = float(cty_list[item]["Latitude"])
-            entry[const.LONGITUDE] = float(cty_list[item]["Longitude"])*(-1)
+            entry[const.LONGITUDE] = float(cty_list[item]["Longitude"]) * (-1)
 
             if cty_list[item]["ExactCallsign"]:
                 if call in exceptions_index.keys():
@@ -1426,29 +1419,29 @@ class LookupLib(object):
                 prefixes[prefixes_counter] = entry
                 prefixes_counter += 1
 
-        self._logger.debug(str(len(prefixes))+" Prefixes added")
-        self._logger.debug(str(len(prefixes_index))+" Prefixes in Index")
-        self._logger.debug(str(len(exceptions))+" Exceptions added")
-        self._logger.debug(str(len(exceptions_index))+" Exceptions in Index")
+        self._logger.debug(str(len(prefixes)) + " Prefixes added")
+        self._logger.debug(str(len(prefixes_index)) + " Prefixes in Index")
+        self._logger.debug(str(len(exceptions)) + " Exceptions added")
+        self._logger.debug(str(len(exceptions_index)) + " Exceptions in Index")
 
         result = {
-            "prefixes" : prefixes,
-            "exceptions" : exceptions,
-            "prefixes_index" : prefixes_index,
-            "exceptions_index" : exceptions_index,
+            "prefixes": prefixes,
+            "exceptions": exceptions,
+            "prefixes_index": prefixes_index,
+            "exceptions_index": exceptions_index,
         }
 
         return result
 
     def _generate_random_word(self, length):
         """
-            Generates a random word
+        Generates a random word
         """
-        return ''.join(random.choice(string.ascii_lowercase) for _ in range(length))
+        return "".join(random.choice(string.ascii_lowercase) for _ in range(length))
 
     def _check_html_response(self, response):
         """
-            Checks if the API Key is valid and if the request returned a 200 status (ok)
+        Checks if the API Key is valid and if the request returned a 200 status (ok)
         """
 
         error1 = "Access to this form requires a valid API key. For more info see: http://www.clublog.org/need_api.php"
@@ -1464,7 +1457,6 @@ class LookupLib(object):
             else:
                 raise LookupError(err_str)
 
-
     def _serialize_data(self, my_dict):
         """
         Serialize a Dictionary into JSON
@@ -1472,7 +1464,7 @@ class LookupLib(object):
         new_dict = {}
         for item in my_dict:
             if isinstance(my_dict[item], datetime):
-                new_dict[item] = my_dict[item].strftime('%Y-%m-%d%H:%M:%S')
+                new_dict[item] = my_dict[item].strftime("%Y-%m-%d%H:%M:%S")
             else:
                 new_dict[item] = str(my_dict[item])
 
@@ -1483,7 +1475,7 @@ class LookupLib(object):
         Deserialize a JSON into a dictionary
         """
 
-        my_dict = json.loads(json_data.decode('utf8'))
+        my_dict = json.loads(json_data.decode("utf8"))
 
         for item in my_dict:
             if item == const.ADIF:
@@ -1499,13 +1491,13 @@ class LookupLib(object):
             elif item == const.LONGITUDE:
                 my_dict[item] = float(my_dict[item])
             elif item == const.START:
-                my_dict[item] = datetime.strptime(my_dict[item], '%Y-%m-%d%H:%M:%S').replace(tzinfo=timezone.utc)
+                my_dict[item] = datetime.strptime(my_dict[item], "%Y-%m-%d%H:%M:%S").replace(tzinfo=timezone.utc)
             elif item == const.END:
-                my_dict[item] = datetime.strptime(my_dict[item], '%Y-%m-%d%H:%M:%S').replace(tzinfo=timezone.utc)
+                my_dict[item] = datetime.strptime(my_dict[item], "%Y-%m-%d%H:%M:%S").replace(tzinfo=timezone.utc)
             elif item == const.WHITELIST_START:
-                my_dict[item] = datetime.strptime(my_dict[item], '%Y-%m-%d%H:%M:%S').replace(tzinfo=timezone.utc)
+                my_dict[item] = datetime.strptime(my_dict[item], "%Y-%m-%d%H:%M:%S").replace(tzinfo=timezone.utc)
             elif item == const.WHITELIST_END:
-                my_dict[item] = datetime.strptime(my_dict[item], '%Y-%m-%d%H:%M:%S').replace(tzinfo=timezone.utc)
+                my_dict[item] = datetime.strptime(my_dict[item], "%Y-%m-%d%H:%M:%S").replace(tzinfo=timezone.utc)
             elif item == const.WHITELIST:
                 my_dict[item] = self._str_to_bool(my_dict[item])
             else:
