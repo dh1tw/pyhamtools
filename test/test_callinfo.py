@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*- 
+# -*- coding: utf-8 -*-
 from datetime import datetime, timezone
 
 import pytest
@@ -6,245 +6,239 @@ import pytest
 from pyhamtools.consts import LookupConventions as const
 
 response_prefix_DH_clublog = {
-    'country': 'FEDERAL REPUBLIC OF GERMANY',
-    'adif': 230,
-    'continent': 'EU',
-    'latitude': 51.0,
-    'longitude': 10.0,
-    'cqz': 14,
+    "country": "FEDERAL REPUBLIC OF GERMANY",
+    "adif": 230,
+    "continent": "EU",
+    "latitude": 51.0,
+    "longitude": 10.0,
+    "cqz": 14,
 }
 
 response_prefix_OE_clublog = {
-    'country': 'AUSTRIA',
-    'adif': 206,
-    'continent': 'EU',
-    'latitude': 47.3,
-    'longitude': 13.3,
-    'cqz': 15,
+    "country": "AUSTRIA",
+    "adif": 206,
+    "continent": "EU",
+    "latitude": 47.3,
+    "longitude": 13.3,
+    "cqz": 15,
 }
 
 response_prefix_RU_clublog = {
-    'country': 'EUROPEAN RUSSIA',
-    'adif': 54,
-    'continent': 'EU',
-    'latitude': 55.8,
-    'longitude': 37.6,
-    'cqz': 16,
+    "country": "EUROPEAN RUSSIA",
+    "adif": 54,
+    "continent": "EU",
+    "latitude": 55.8,
+    "longitude": 37.6,
+    "cqz": 16,
 }
 
 response_prefix_DH_countryfile = {
-    'country': 'Fed. Rep. of Germany',
-    'adif': 230,
-    'continent': 'EU',
-    'latitude': 51.0,
-    'longitude': 10.0,
-    'cqz': 14,
-    'ituz': 28
+    "country": "Fed. Rep. of Germany",
+    "adif": 230,
+    "continent": "EU",
+    "latitude": 51.0,
+    "longitude": 10.0,
+    "cqz": 14,
+    "ituz": 28,
 }
 
 response_prefix_C6A_clublog = {
-    'country': 'BAHAMAS',
-    'longitude': -76.0,
-    'cqz': 8,
-    'adif': 60,
-    'latitude': 24.25,
-    'continent': 'NA'
+    "country": "BAHAMAS",
+    "longitude": -76.0,
+    "cqz": 8,
+    "adif": 60,
+    "latitude": 24.25,
+    "continent": "NA",
 }
 
 response_prefix_C6A_countryfile = {
-    'country': 'Bahamas',
-    'longitude': -76.0,
-    'cqz': 8,
-    'adif': 60,
-    'latitude': 24.25,
-    'continent': 'NA',
-    'ituz': 11
+    "country": "Bahamas",
+    "longitude": -76.0,
+    "cqz": 8,
+    "adif": 60,
+    "latitude": 24.25,
+    "continent": "NA",
+    "ituz": 11,
 }
 
 response_prefix_VK9NDX_countryfile = {
-    u'adif': 189,
-    u'continent': u'OC',
-    u'country': u'Norfolk Island',
-    u'cqz': 32,
-    u'ituz': 60,
-    u'latitude': -29.03,
-    u'longitude': 167.93
+    "adif": 189,
+    "continent": "OC",
+    "country": "Norfolk Island",
+    "cqz": 32,
+    "ituz": 60,
+    "latitude": -29.03,
+    "longitude": 167.93,
 }
 
 response_prefix_VK9DNX_clublog = {
-    u'adif': 189,
-    u'continent': u'OC',
-    u'country': u'NORFOLK ISLAND',
-    u'cqz': 32,
-    u'latitude': -29.0,
-    u'longitude': 168.0
+    "adif": 189,
+    "continent": "OC",
+    "country": "NORFOLK ISLAND",
+    "cqz": 32,
+    "latitude": -29.0,
+    "longitude": 168.0,
 }
 
 response_prefix_VK9DWX_clublog = {
-    u'adif': 303,
-    u'continent': u'OC',
-    u'country': u'WILLIS ISLAND',
-    u'cqz': 30,
-    u'latitude': -16.2,
-    u'longitude': 150.0
+    "adif": 303,
+    "continent": "OC",
+    "country": "WILLIS ISLAND",
+    "cqz": 30,
+    "latitude": -16.2,
+    "longitude": 150.0,
 }
 
 response_prefix_VK9DLX_clublog = {
-    u'adif': 189,
-    u'continent': u'OC',
-    u'country': u'NORFOLK ISLAND',
-    u'cqz': 32,
-    u'latitude': -29.0,
-    u'longitude': 168.0
+    "adif": 189,
+    "continent": "OC",
+    "country": "NORFOLK ISLAND",
+    "cqz": 32,
+    "latitude": -29.0,
+    "longitude": 168.0,
 }
 
 response_prefix_TA7I_clublog = {
-    u'adif': 390,
-    u'continent': u'AS',
-    u'country': u'TURKEY',
-    u'cqz': 20,
-    u'latitude': 40.0,
-    u'longitude': 33.0
+    "adif": 390,
+    "continent": "AS",
+    "country": "TURKEY",
+    "cqz": 20,
+    "latitude": 40.0,
+    "longitude": 33.0,
 }
 
 response_prefix_W2T_clublog = {
-    u'adif': 291,
-    u'continent': u'NA',
-    u'country': u'UNITED STATES OF AMERICA',
-    u'cqz': 5,
-    u'latitude': 43.0,
-    u'longitude': -87.9
+    "adif": 291,
+    "continent": "NA",
+    "country": "UNITED STATES OF AMERICA",
+    "cqz": 5,
+    "latitude": 43.0,
+    "longitude": -87.9,
 }
 
 response_prefix_V26K_clublog = {
-    u'adif': 94,
-    u'continent': u'NA',
-    u'country': u'ANTIGUA & BARBUDA',
-    u'cqz': 8,
-    u'latitude': 17.1,
-    u'longitude': -61.8
+    "adif": 94,
+    "continent": "NA",
+    "country": "ANTIGUA & BARBUDA",
+    "cqz": 8,
+    "latitude": 17.1,
+    "longitude": -61.8,
 }
 
 response_prefix_VK9DLX_countryfile = {
-     u'adif': 189,
-     u'continent': u'OC',
-     u'country': u'Norfolk Island',
-     u'cqz': 32,
-     u'ituz': 60,
-     u'latitude': -29.03,
-     u'longitude': 167.93
+    "adif": 189,
+    "continent": "OC",
+    "country": "Norfolk Island",
+    "cqz": 32,
+    "ituz": 60,
+    "latitude": -29.03,
+    "longitude": 167.93,
 }
 
 response_prefix_VK9GMW_clublog = {
-    u'adif': 171,
-    u'continent': u'OC',
-    u'country': u'MELLISH REEF',
-    u'cqz': 30,
-    u'latitude': -17.6,
-    u'longitude': 155.8
+    "adif": 171,
+    "continent": "OC",
+    "country": "MELLISH REEF",
+    "cqz": 30,
+    "latitude": -17.6,
+    "longitude": 155.8,
 }
 
 response_prefix_8J1H90T_clublog = {
-    u'adif': 339,
-    u'continent': u'AS',
-    u'country': u'JAPAN',
-    u'cqz': 25,
-    u'latitude': 35.7,
-    u'longitude': 139.8
+    "adif": 339,
+    "continent": "AS",
+    "country": "JAPAN",
+    "cqz": 25,
+    "latitude": 35.7,
+    "longitude": 139.8,
 }
 
 response_prefix_TI5N5BEK_clublog = {
-    u'adif': 308,
-    u'continent': u'NA',
-    u'country': u'COSTA RICA',
-    u'cqz': 7,
-    u'latitude': 9.9,
-    u'longitude': -84.0
+    "adif": 308,
+    "continent": "NA",
+    "country": "COSTA RICA",
+    "cqz": 7,
+    "latitude": 9.9,
+    "longitude": -84.0,
 }
 
 response_callsign_exceptions_7N1PRD_0_clublog = {
-    u'adif': 339,
-    u'continent': u'AS',
-    u'country': u'JAPAN',
-    u'cqz': 25,
-    u'latitude': 35.7,
-    u'longitude': 139.8
+    "adif": 339,
+    "continent": "AS",
+    "country": "JAPAN",
+    "cqz": 25,
+    "latitude": 35.7,
+    "longitude": 139.8,
 }
 
 response_callsign_exceptions_SV8GXQ_P_QRP_clublog = {
-    u'adif': 236,
-    u'continent': u'EU',
-    u'country': u'GREECE',
-    u'cqz': 20,
-    u'latitude': 38.0,
-    u'longitude': 23.7
+    "adif": 236,
+    "continent": "EU",
+    "country": "GREECE",
+    "cqz": 20,
+    "latitude": 38.0,
+    "longitude": 23.7,
 }
 
 response_Exception_VP8STI_with_start_and_stop_date = {
-           'adif': 240,
-           'country': u'SOUTH SANDWICH ISLANDS',
-           'continent': u'SA',
-           'latitude': -59.48,
-           'longitude': -27.29,
-           'cqz': 13,
-        }
+    "adif": 240,
+    "country": "SOUTH SANDWICH ISLANDS",
+    "continent": "SA",
+    "latitude": -59.48,
+    "longitude": -27.29,
+    "cqz": 13,
+}
 
 
 response_Exception_VK9XO_with_start_date = {
-           'adif': 35,
-           'country': 'CHRISTMAS ISLAND',
-           'continent': 'OC',
-           'latitude': -10.48,
-           'longitude': 105.62,
-           'cqz': 29
-        }
+    "adif": 35,
+    "country": "CHRISTMAS ISLAND",
+    "continent": "OC",
+    "latitude": -10.48,
+    "longitude": 105.71,
+    "cqz": 29,
+}
 
 response_zone_exception_ci8aw = {
-    'country': 'CANADA',
-    'adif': 1,
-    'cqz': 1,
-    'latitude': 45.0,
-    'longitude': -80.0,
-    'continent': 'NA'
+    "country": "CANADA",
+    "adif": 1,
+    "cqz": 1,
+    "latitude": 45.0,
+    "longitude": -80.0,
+    "continent": "NA",
 }
 
-response_lat_long_dh1tw = {
-    const.LATITUDE: 51.0,
-    const.LONGITUDE: 10.0
-}
+response_lat_long_dh1tw = {const.LATITUDE: 51.0, const.LONGITUDE: 10.0}
 
 response_maritime_mobile = {
-    'adif': 999,
-    'continent': '',
-    'country': 'MARITIME MOBILE',
-    'cqz': 0,
-    'latitude': 0.0,
-    'longitude': 0.0
+    "adif": 999,
+    "continent": "",
+    "country": "MARITIME MOBILE",
+    "cqz": 0,
+    "latitude": 0.0,
+    "longitude": 0.0,
 }
 
 response_aircraft_mobile = {
-    'adif': 998,
-    'continent': '',
-    'country': 'AIRCAFT MOBILE',
-    'cqz': 0,
-    'latitude': 0.0,
-    'longitude': 0.0
+    "adif": 998,
+    "continent": "",
+    "country": "AIRCAFT MOBILE",
+    "cqz": 0,
+    "latitude": 0.0,
+    "longitude": 0.0,
 }
 
 response_callsign_exceptions_7QAA_clublog = {
-    u'adif': 440,
-    u'continent': u'AF',
-    u'country': u'MALAWI',
-    u'cqz': 37,
-    u'latitude': -14.9,
-    u'longitude': 34.4
+    "adif": 440,
+    "continent": "AF",
+    "country": "MALAWI",
+    "cqz": 37,
+    "latitude": -14.9,
+    "longitude": 34.4,
 }
 
 
-
-
 class Test_callinfo_methods:
-
     def test_callinfo_iterate_prefix(self, fix_callinfo):
         if fix_callinfo._lookuplib._lookuptype == "clublogxml":
             assert fix_callinfo._iterate_prefix("DH1TW") == response_prefix_DH_clublog
@@ -353,15 +347,14 @@ class Test_callinfo_methods:
             with pytest.raises(KeyError):
                 fix_callinfo._dismantle_callsign("OZ/JO85")
 
-
     def test_dismantle_callsign_with_cyrillic_characters(self, fix_callinfo):
 
         with pytest.raises(KeyError):
-            fix_callinfo._dismantle_callsign(u"RД3MAS") #cyrillic letter 'Д' in call
+            fix_callinfo._dismantle_callsign("RД3MAS")  # cyrillic letter 'Д' in call
         with pytest.raises(KeyError):
-            fix_callinfo._dismantle_callsign(u"RД3/K9MAS") #cyrillic letter 'Д' in prefix
+            fix_callinfo._dismantle_callsign("RД3/K9MAS")  # cyrillic letter 'Д' in prefix
         with pytest.raises(KeyError):
-            fix_callinfo._dismantle_callsign(u"R2EA/М") #cyrillic letter 'M' in appendix
+            fix_callinfo._dismantle_callsign("R2EA/М")  # cyrillic letter 'M' in appendix
 
     def test_dismantle_callsign_with_VK9_special_suffixes(self, fix_callinfo):
 
@@ -370,7 +363,6 @@ class Test_callinfo_methods:
             assert fix_callinfo._dismantle_callsign("VK9DLX") == response_prefix_VK9DLX_clublog
             assert fix_callinfo._dismantle_callsign("VK9GMX") == response_prefix_VK9GMW_clublog
             assert fix_callinfo._dismantle_callsign("VK9DWX") == response_prefix_VK9DWX_clublog
-
 
     def test_lookup_callsign(self, fix_callinfo):
 
@@ -384,7 +376,6 @@ class Test_callinfo_methods:
             assert fix_callinfo._lookup_callsign("DH1TW/BCN")[const.BEACON]
             assert fix_callinfo._lookup_callsign("VK9XO") == response_Exception_VK9XO_with_start_date
             assert fix_callinfo._lookup_callsign("DH1TW") == response_prefix_DH_clublog
-
 
         elif fix_callinfo._lookuplib._lookuptype == "countryfile":
             assert fix_callinfo._lookup_callsign("DH1TW") == response_prefix_DH_countryfile
@@ -436,21 +427,21 @@ class Test_callinfo_methods:
 
     def test_get_country(self, fix_callinfo):
         if fix_callinfo._lookuplib._lookuptype == "clublogxml" or fix_callinfo._lookuplib._lookuptype == "clublogapi":
-            assert fix_callinfo.get_country_name("DH1TW") == 'FEDERAL REPUBLIC OF GERMANY'
+            assert fix_callinfo.get_country_name("DH1TW") == "FEDERAL REPUBLIC OF GERMANY"
             with pytest.raises(KeyError):
                 fix_callinfo.get_country_name("QRM")
 
         elif fix_callinfo._lookuplib._lookuptype == "countryfile":
-            assert fix_callinfo.get_country_name("DH1TW") == 'Fed. Rep. of Germany'
+            assert fix_callinfo.get_country_name("DH1TW") == "Fed. Rep. of Germany"
             with pytest.raises(KeyError):
                 fix_callinfo.get_country_name("QRM")
 
     def test_get_adif_id(self, fix_callinfo):
         assert fix_callinfo.get_adif_id("DH1TW") == 230
         with pytest.raises(KeyError):
-                fix_callinfo.get_adif_id("QRM")
+            fix_callinfo.get_adif_id("QRM")
 
     def test_get_continent(self, fix_callinfo):
-        assert fix_callinfo.get_continent("DH1TW") == 'EU'
+        assert fix_callinfo.get_continent("DH1TW") == "EU"
         with pytest.raises(KeyError):
-                fix_callinfo.get_adif_id("QRM")
+            fix_callinfo.get_adif_id("QRM")

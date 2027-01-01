@@ -37,6 +37,7 @@ response_1A1AB = {
     "eqsl": True,
     "fname": "Jonas",
     "latitude": 41.94417,
+    "serial": 1678959,
 }
 
 response_333 = {

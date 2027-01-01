@@ -7,3 +7,4 @@ requests>=2.32.4
 beautifulsoup4==4.13.4
 redis==5.2.1
 ephem==4.2
+lxml>=6.0
